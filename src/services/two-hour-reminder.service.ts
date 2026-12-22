@@ -1,4 +1,3 @@
-import { schedule } from "node-cron";
 import { env } from "../config/env";
 import { TwoHourReminderModel } from "../models/two-hour-reminder.model";
 import { userRepository } from "../repositories/user.repository";
@@ -140,19 +139,4 @@ export async function runTwoHourReminderJob(
       }
     }
   }
-}
-
-export function startTwoHourReminderScheduler(): void {
-  if (!env.twoHourReminderEnabled) {
-    logger.info("Двухчасовые напоминания выключены");
-    return;
-  }
-  void TwoHourReminderModel.init().then(() => {
-    schedule("* * * * *", () => {
-      void runTwoHourReminderJob().catch((error) =>
-        logger.error("Ошибка планировщика двухчасовых напоминаний", error),
-      );
-    }, { name: "two-hour-payment-reminder" });
-    logger.info("Планировщик двухчасовых напоминаний запущен");
-  }).catch((error) => logger.error("Не удалось запустить планировщик напоминаний", error));
 }

@@ -55,8 +55,4 @@ export const env = {
     process.env.PAYMENT_REMINDER_EMAIL_CRON?.trim() || "0 12 * * *",
   paymentReminderEmailTimezone:
     process.env.PAYMENT_REMINDER_EMAIL_TIMEZONE?.trim() || "Europe/Moscow",
-  /** Opt-in to avoid sending real notifications from local development. */
-  twoHourReminderEnabled:
-    (process.env.PAYMENT_REMINDER_TWO_HOUR_ENABLED ?? "false").toLowerCase() ===
-    "true",
 };

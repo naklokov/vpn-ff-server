@@ -7,6 +7,8 @@ import {
 } from "../providers/mail/brevo-mail.client";
 import { userRepository } from "../repositories/user.repository";
 import { logger } from "../utils/logger";
+import { TwoHourReminderModel } from "../models/two-hour-reminder.model";
+import { runTwoHourReminderJob } from "./two-hour-reminder.service";
 import { normalizeRuPhoneToMsisdn } from "../utils/phone";
 import {
   getDaysLeftUntilExpiry,
@@ -198,4 +200,17 @@ export function startPaymentReminderEmailScheduler(): void {
     cron: expression,
     timezone: env.paymentReminderEmailTimezone,
   });
+}
+
+/** Daily email and exact-expiry reminders share the existing scheduler module. */
+export function startPaymentReminderScheduler(): void {
+  startPaymentReminderEmailScheduler();
+  void TwoHourReminderModel.init().then(() => {
+    schedule("* * * * *", () => {
+      void runTwoHourReminderJob().catch((error) =>
+        logger.error("Ошибка проверки двухчасовых напоминаний", error),
+      );
+    }, { name: "two-hour-payment-reminder" });
+    logger.info("Проверка двухчасовых напоминаний запущена");
+  }).catch((error) => logger.error("Не удалось запустить проверку напоминаний", error));
 }

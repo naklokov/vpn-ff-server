@@ -22,7 +22,7 @@ require.cache[filename] = {
 };
 const axios = require("axios");
 axios.post = async (url, body) => { calls.push({ url, body }); return { data: {} }; };
-const { runTwoHourReminderJob } = require("../src/services/two-hour-reminder.scheduler");
+const { runTwoHourReminderJob } = require("../src/services/two-hour-reminder.service");
 
 test("оба канала сообщают о двух часах и прекращении доступа", async () => {
   const now = Date.parse("2030-01-01T10:00:00Z");

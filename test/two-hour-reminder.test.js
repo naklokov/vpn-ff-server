@@ -20,7 +20,7 @@ stub("../src/providers/telegram/telegram-notify.client.ts", {
   sendTwoHourPaymentReminder: async () => { throw new Error("unexpected"); },
 });
 
-const { runTwoHourReminderJob, isWithinTwoHours } = require("../src/services/two-hour-reminder.scheduler");
+const { runTwoHourReminderJob, isWithinTwoHours } = require("../src/services/two-hour-reminder.service");
 const now = Date.parse("2030-01-01T10:00:00Z");
 const user = (offsetMs = 7200000) => ({
   _id: "test-user",
