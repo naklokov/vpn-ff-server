@@ -62,6 +62,23 @@ const sendTelegram = async (
   );
 };
 
+export const sendTwoHourPaymentReminder = async (chatId: number): Promise<void> => {
+  if (!env.telegramBotToken) {
+    throw new Error("BOT_TOKEN не задан");
+  }
+  await sendTelegram("sendMessage", {
+    chat_id: chatId,
+    text:
+      "Доброго времени суток! 👋\n\n" +
+      "До окончания оплаченного периода VPN осталось не более 2 часов. " +
+      "После окончания подписки доступ прекратится.\n\n" +
+      "Если вы хотите продолжить пользоваться VPN, внесите оплату.",
+    reply_markup: {
+      inline_keyboard: [[{ text: "💰 Оплата", callback_data: "pay" }]],
+    },
+  });
+};
+
 export const notifyAdminSitePayment = async (input: {
   phone: string;
   period: number;

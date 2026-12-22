@@ -169,6 +169,18 @@ test("ошибка панели не создаёт пользователя в 
   assert.equal(panelUsers.has(phone), false);
 });
 
+test("MongoDB атомарно предотвращает повторный захват напоминания", async () => {
+  const { TwoHourReminderModel } = require("../src/models/two-hour-reminder.model");
+  await TwoHourReminderModel.init();
+  const key = "test-user:2030:email";
+  const results = await Promise.allSettled([
+    TwoHourReminderModel.create({ _id: key, expiresAt: new Date("2090-01-01") }),
+    TwoHourReminderModel.create({ _id: key, expiresAt: new Date("2090-01-01") }),
+  ]);
+  assert.equal(results.filter((result) => result.status === "fulfilled").length, 1);
+  assert.equal(results.filter((result) => result.status === "rejected" && result.reason.code === 11000).length, 1);
+});
+
 test("продление обновляет срок в БД и панели", async () => {
   const phone = "79990000002";
   const data = input(phone, "user2@example.test");
