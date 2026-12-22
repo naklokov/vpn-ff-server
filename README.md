@@ -16,6 +16,28 @@ Express + TypeScript + MongoDB API for `user`.
 - Build: `npm run build`
 - Start from build: `npm start`
 
+## Tests
+
+Run `npm test` with Node.js 20+ and MongoDB listening on `127.0.0.1:27017`.
+The integration tests create a uniquely named temporary database and remove
+that database after the run. They start a local fake Remnawave HTTP server and
+stub email and Telegram notifications; no real panel or messages are used.
+The tests verify MongoDB documents and panel API requests, not the behavior of
+a deployed Remnawave instance. If a test process is forcibly terminated, its
+database named `vpn_test_<random-id>` may need manual cleanup after inspection.
+
+### Local pre-commit hook
+
+Enable the project's hook once per clone:
+
+```bash
+git config --local core.hooksPath .githooks
+```
+
+The hook runs `npm test` before each local commit and blocks the commit if tests
+fail or local MongoDB is unavailable. It tests the working tree, including
+unstaged changes. Git hooks are local configuration and do not replace CI.
+
 ## API
 
 Base URL: `http://localhost:3000`
