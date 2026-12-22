@@ -1,0 +1,26 @@
+#!/usr/bin/env bash
+set -e
+
+cd "$(git rev-parse --show-toplevel)"
+
+# GUI Git clients may not initialize nvm; find a working installed version.
+node_ok() {
+  { ( "$1" -e 'process.exit(Number(process.versions.node.split(".")[0]) >= 20 ? 0 : 1)' ) >/dev/null 2>&1; } 2>/dev/null
+}
+
+if ! node_ok node; then
+  for candidate in "${NVM_DIR:-$HOME/.nvm}"/versions/node/v*/bin/node; do
+    if [ -x "$candidate" ] && node_ok "$candidate"; then
+      export PATH="$(dirname "$candidate"):$PATH"
+      break
+    fi
+  done
+fi
+
+if ! node_ok node; then
+  printf 'Для pre-commit требуется работающий Node.js версии 20 или выше.\n' >&2
+  exit 1
+fi
+
+printf 'Запуск интеграционных тестов перед коммитом...\n'
+npm test
